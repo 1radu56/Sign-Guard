@@ -16,18 +16,18 @@ This protection is specific to sign editing. Other ways a server or another mod 
 
 ## Install a published build
 
-Choose a JAR for **both** your Minecraft version and your loader from the download pages above. Put it in your instance’s `mods` folder, remove any older SignGuard JAR from that folder, and restart Minecraft. SignGuard runs on the client with no configuration or server installation. Its Fabric builds do not require Fabric API or Mod Menu; installing Mod Menu adds an optional way to view the icon and links.
+Choose a JAR for **both** your Minecraft version and your loader from the download pages above. Put it in your instance’s `mods` folder, remove any older SignGuard JAR from that folder, and restart Minecraft. SignGuard runs on the client with no configuration or server installation. On Fabric, Mod Menu can display the icon and links and is optional; Forge and NeoForge have their own Mods screen. No additional mod is required by SignGuard.
 
-## Fabric 0.1.7 source
+## Version 0.1.7 source
 
-Each row links to the code for that exact game version. CurseForge also hosts releases for other loaders; the table describes the Fabric source in this repository. A source update on GitHub does not replace a published JAR on CurseForge or Modrinth.
+Choose your exact Minecraft version and loader. Each link opens the corresponding source project. The loader numbers are the versions used to build and check these ports; see the project for its declared compatibility range. A GitHub source update does not replace a published JAR on CurseForge or Modrinth.
 
-| Minecraft | Minimum Fabric Loader tested | Java used for testing | Source |
+| Minecraft | Java | Fabric Loader | Forge |
 | --- | --- | --- | --- |
-| 26.3 | 0.19.5 | 25 | [26.3 project](versions/fabric/26.3/) |
-| 26.2 | 0.19.5 | 25 | [26.2 project](versions/fabric/26.2/) |
-| 1.21.11 | 0.18.1 | 21 | [Source](src/main/) · [Build script](build.py) at the repository root |
-| 1.21.1 | 0.16.0 | 21 | [1.21.1 project](versions/fabric/1.21.1/) |
+| 26.3 | 25 | [0.19.5](versions/fabric/26.3/) | [66.0.13](versions/forge/26.3/) |
+| 26.2 | 25 | [0.19.5](versions/fabric/26.2/) | [65.1.5](versions/forge/26.2/) |
+| 1.21.11 | 21 | [0.18.1](src/main/) | [61.2.4](versions/forge/1.21.11/) |
+| 1.21.1 | 21 | [0.16.0](versions/fabric/1.21.1/) | [52.1.20](versions/forge/1.21.1/) |
 
 **What changed in 0.1.7:** the sign filter keeps the existing translation and keybind behavior. It now limits each editable line to **384 UTF-16 units** to match the game's sign-update packet. The old filter could return up to 4096. For example, on Fabric 26.3 a 385-character ASCII line could not be sent by 0.1.5; 0.1.7 trims it to 384. Unicode pairs are kept intact when trimming.
 
@@ -39,7 +39,7 @@ From the project directory for your Minecraft version (the repository root for 1
 python3 build.py --java-home /path/to/jdk
 ```
 
-Use the JDK in the table. The tests exercise the text filter, Unicode boundaries and the game's sign-update packet. Headless Fabric checks verify that the mod loads and its edit-screen hook applies, with and without Mod Menu. They do not replace a manual test of opening, editing and saving a sign in game.
+Use the JDK in the table. Each project documents its checks against that version of the game and loader, including sign text handling and the sign-update packet. See its build instructions for any optional loader checks. For an installed Forge profile, the [Forge client check](verification/forge/) tests the actual sign-editor transformation. A manual in-game check should include opening, editing and saving a sign.
 
 ## License
 

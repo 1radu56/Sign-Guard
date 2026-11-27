@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[61,62)"
+license="All Rights Reserved"
+clientSideOnly=true
+
+[[mods]]
+modId="signguard"
+version="0.1.7+mc1.21.11-forge"
+displayName="SignGuard"
+displayURL="https://1radu56.github.io/social-links/"
+authors="1radu56"
+description="Client-side protection against sign-based translation and keybind probing."
+logoFile="assets/signguard/icon.png"
+logoBlur=false
+credits="""Discord: https://discord.gg/DdnCNUA3yF
+Modrinth: https://modrinth.com/user/1radu56
+Curse Forge: https://www.curseforge.com/members/1radu56/projects
+Sources: https://github.com/1radu56/Sign-Guard"""
+
+[[dependencies.signguard]]
+modId="forge"
+mandatory=true
+versionRange="[61.2.4,62)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.signguard]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.21.11]"
+ordering="NONE"
+side="CLIENT"
+
+[features.signguard]
+javaVersion="[21,)"

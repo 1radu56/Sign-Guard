@@ -1,0 +1,19 @@
+{
+  "game": "26.2",
+  "forge": "65.1.5",
+  "game_metadata_sha1": "09165f570b16394790c4e37c93b0918729615d17",
+  "compile_libraries": [
+    {
+      "path": "org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar",
+      "url": "https://maven.minecraftforge.net/org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar",
+      "sha1": "8ab114ac385e6dbdad5efafe28aba4df8120915f",
+      "size": 1134454
+    },
+    {
+      "path": "net/minecraftforge/javafmllanguage/26.2-65.1.5/javafmllanguage-26.2-65.1.5.jar",
+      "url": "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/26.2-65.1.5/javafmllanguage-26.2-65.1.5.jar",
+      "sha1": "ab741af00f5bbb9fb3e861ea5216371dae456393",
+      "size": 26590
+    }
+  ]
+}

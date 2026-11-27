@@ -1,0 +1,41 @@
+{
+  "minecraft": "1.21.11",
+  "java": 21,
+  "forge": "61.2.4",
+  "version": {
+    "url": "https://piston-meta.mojang.com/v1/packages/35f8a9bc4874e2c95e51b3ad21e043a33776f7c2/1.21.11.json",
+    "sha1": "35f8a9bc4874e2c95e51b3ad21e043a33776f7c2"
+  },
+  "loader": [
+    {
+      "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.11-61.2.4/forge-1.21.11-61.2.4-universal.jar",
+      "sha1": "d346fc838d53276e5a830915fc2872fea9437bc4",
+      "path": "net/minecraftforge/forge/1.21.11-61.2.4/forge-1.21.11-61.2.4-universal.jar"
+    },
+    {
+      "url": "https://maven.minecraftforge.net/net/minecraftforge/forgespi/8.0.0/forgespi-8.0.0.jar",
+      "sha1": "60512b0b4cbc4c3ddd82c89f89226527d21904b2",
+      "path": "net/minecraftforge/forgespi/8.0.0/forgespi-8.0.0.jar"
+    },
+    {
+      "url": "https://maven.minecraftforge.net/org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar",
+      "sha1": "8ab114ac385e6dbdad5efafe28aba4df8120915f",
+      "path": "org/spongepowered/mixin/0.8.7/mixin-0.8.7.jar"
+    },
+    {
+      "url": "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/1.21.11-61.2.4/fmlcore-1.21.11-61.2.4.jar",
+      "sha1": "383a0484f6357408ab44503b7c2e652316cab4dc",
+      "path": "net/minecraftforge/fmlcore/1.21.11-61.2.4/fmlcore-1.21.11-61.2.4.jar"
+    },
+    {
+      "url": "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/1.21.11-61.2.4/fmlloader-1.21.11-61.2.4.jar",
+      "sha1": "07d6ec3d6b94ffa494ebe83a4d317788c026a8f7",
+      "path": "net/minecraftforge/fmlloader/1.21.11-61.2.4/fmlloader-1.21.11-61.2.4.jar"
+    },
+    {
+      "url": "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/1.21.11-61.2.4/javafmllanguage-1.21.11-61.2.4.jar",
+      "sha1": "a2cfebf38407da7ac9e7a68e672227c43ac0efef",
+      "path": "net/minecraftforge/javafmllanguage/1.21.11-61.2.4/javafmllanguage-1.21.11-61.2.4.jar"
+    }
+  ]
+}
