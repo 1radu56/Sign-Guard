@@ -43,4 +43,4 @@ Use the JDK in the table. The tests exercise the text filter, Unicode boundaries
 
 ## License
 
-The 0.1.7 source, artwork and binaries in this series are **All Rights Reserved**. See [LICENSE](LICENSE). For an older release, refer to the license shipped with that release.
+SignGuard is **All Rights Reserved**. The project [LICENSE](LICENSE) covers its source code, artwork and binaries across all supported Minecraft versions.
