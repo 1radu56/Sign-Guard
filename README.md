@@ -14,4 +14,6 @@ SignGuard changes what the editor sends back. For translations, it uses the fall
 
 This only affects sign editing. Saving a sign with formatting or dynamic text can turn it into plain text.
 
+See the [changelog](CHANGELOG.md) for updates by Minecraft version and loader.
+
 **License:** [All Rights Reserved](LICENSE).

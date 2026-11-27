@@ -44,17 +44,18 @@ def main():
     if installed != nf: raise ValueError('Wrong NeoForge input')
     gamejars = [patch]
     cp = os.pathsep.join(map(str, [*gamejars, universal, *runtime]))
-    release = f'0.1.7+mc{game}-neoforge'
+    release = f'0.1.8+mc{game}-neoforge'
     name = 'signguard-' + release
     resources = ROOT / 'src/main/resources'
     with tempfile.TemporaryDirectory(dir=cache) as temp:
         temp = Path(temp)
         classes, tests = temp / 'classes', temp / 'tests'
         classes.mkdir(); tests.mkdir()
-        flags = [javac, '--release', '21', '-encoding', 'UTF-8', '-proc:none', '-Xlint:deprecation,removal', '-Werror']
-        subprocess.run([*flags, '-cp', cp, '-d', classes, *sorted((ROOT / 'src/main/java').rglob('*.java'))], check=True)
+        flags = [javac, '--release', '21', '-encoding', 'UTF-8', '-Xlint:deprecation,removal', '-Werror']
+        processors = 'org.spongepowered.tools.obfuscation.MixinObfuscationProcessorTargets,org.spongepowered.tools.obfuscation.MixinObfuscationProcessorInjection'
+        subprocess.run([*flags, '-processor', processors, '--processor-path', os.pathsep.join(runtime), '-cp', cp, '-d', classes, *sorted((ROOT / 'src/main/java').rglob('*.java'))], check=True)
         tcp = str(classes) + os.pathsep + cp
-        subprocess.run([*flags, '-cp', tcp, '-d', tests, *sorted((ROOT / 'tests').glob('*.java'))], check=True)
+        subprocess.run([*flags, '-proc:none', '-cp', tcp, '-d', tests, *sorted((ROOT / 'tests').glob('*.java'))], check=True)
         subprocess.run([sys.executable, ROOT / 'tests/verify_hook.py', javap, os.pathsep.join(map(str, gamejars)), classes], check=True)
         for test in ('SafeSignTextTest', 'GeneratedAudit', 'SignPacketRoundTripTest'):
             subprocess.run([java, '-XX:ActiveProcessorCount=2', '-Xmx320m','-cp', str(tests)+os.pathsep+tcp, test], cwd=temp, check=True)
@@ -70,7 +71,7 @@ def main():
         spec.loader.exec_module(module)
         module.launch(cache/'instance',jar,meta,profile,runtime,jdk,ROOT/'tests/probe/NativeProbe.java')
         (ROOT/jar.name).write_bytes(jar.read_bytes())
-    files = {k:(ROOT/k).read_bytes() for k in ['README.md','LICENSE','build.py']}
+    files = {k:(ROOT/k).read_bytes() for k in ['README.md','CHANGELOG.md','LICENSE','build.py']}
     for dr in ('src','tests','tools'):
         for p in sorted((ROOT/dr).rglob('*')):
             if p.is_file() and p.suffix in {'.py','.java','.json','.png','.toml'}:

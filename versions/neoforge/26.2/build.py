@@ -18,7 +18,7 @@ BUILD = ROOT / "build"
 GAME, NEO = "26.2", "26.2.0.93"
 MC_META = "09165f570b16394790c4e37c93b0918729615d17"
 INSTALLER_SHA256 = "7618883b9d87186281da2bd2a5e9a11af042ed15112bb63ccfc62bb0230ca699"
-VERSION = f"0.1.7+mc{GAME}-neoforge"
+VERSION = f"0.1.8+mc{GAME}-neoforge"
 NAME = "signguard-" + VERSION
 
 
@@ -102,7 +102,12 @@ def main():
             bootstrap.append(loc(l))
     patched = libs / "net/neoforged/minecraft-client-patched" / NEO / f"minecraft-client-patched-{NEO}.jar"
     patched.parent.mkdir(parents=True, exist_ok=True)
-    flags = [javac, "--release", "25", "-encoding", "UTF-8", "-proc:none", "-Xlint:deprecation,removal", "-Werror"]
+    flags = [javac, "--release", "25", "-encoding", "UTF-8", "-Xlint:deprecation,removal", "-Werror"]
+    test_flags = [*flags, "-proc:none"]
+    # Use only the Mixin processor and ASM versions pinned by this native loader.
+    processor_libs = {":".join(l["name"].split(":")[:2]): loc(l) for l in launch["libraries"]}
+    processor_cp = cp(processor_libs[k] for k in ("net.fabricmc:sponge-mixin", "org.ow2.asm:asm", "org.ow2.asm:asm-tree"))
+    processors = ",".join("org.spongepowered.tools.obfuscation.MixinObfuscationProcessor" + kind for kind in ("Targets", "Injection"))
     with tempfile.TemporaryDirectory(dir=BUILD) as temp:
         work = Path(temp)
         binpatch = work / "client.lzma"
@@ -115,11 +120,12 @@ def main():
         classes, tests, probe = [work / n for n in ("mod", "tests", "probe")]
         for d in (classes, tests, probe): d.mkdir()
         build_cp = cp([patched, universal, *bootstrap])
-        run([*flags, "-cp", build_cp, "-d", classes, *sorted((ROOT / "src/main/java").rglob("*.java"))])
+        run([*flags, "-proc:full", "--processor-path", processor_cp, "-processor", processors,
+             "-cp", build_cp, "-d", classes, *sorted((ROOT / "src/main/java").rglob("*.java"))])
         run([sys.executable, ROOT / "tests/verify_hook.py", javap, patched, classes])
         run([sys.executable, ROOT / "tests/verify_hook_negative.py", javac, javap, patched, cp([classes, build_cp])])
         direct = cp([classes, vanilla, *(loc(l) for l in game_libs)])
-        run([*flags, "-cp", direct, "-d", tests, *sorted((ROOT / "tests").glob("*.java"))])
+        run([*test_flags, "-cp", direct, "-d", tests, *sorted((ROOT / "tests").glob("*.java"))])
         for t in ("SafeSignTextTest", "GeneratedAudit", "SignPacketRoundTripTest"):
             run([java, "-Xmx384m", "-cp", cp([tests, direct]), t])
         res = ROOT / "src/main/resources"
@@ -132,13 +138,13 @@ def main():
         mods.mkdir(parents=True)
         jar = mods / (NAME + ".jar")
         pack(jar, files)
-        run([*flags, "-cp", cp(bootstrap), "-d", probe, ROOT / "tests/probe/NativeProbe.java"])
+        run([*test_flags, "-cp", cp(bootstrap), "-d", probe, ROOT / "tests/probe/NativeProbe.java"])
         run([java, "-Xmx640m", "-XX:ActiveProcessorCount=2", "-DlibraryDirectory=" + str(libs),
              "-Dsignguard.probe.version=" + VERSION, "--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED",
              "--add-exports", "jdk.naming.dns/com.sun.jndi.dns=java.naming", "-cp", cp([probe, *bootstrap]),
              "NativeProbe", "--gameDir", mods.parent, *launch["arguments"]["game"]])
         shutil.copyfile(jar, ROOT / jar.name)
-    sources = {n: (ROOT / n).read_bytes() for n in ("build.py","README.md","LICENSE")}
+    sources = {n: (ROOT / n).read_bytes() for n in ("build.py","README.md","CHANGELOG.md","LICENSE")}
     for folder in ("src", "tests"):
         for f in (ROOT / folder).rglob("*"):
             if f.is_file() and f.suffix in (".java",".py",".png",".toml",".json"):

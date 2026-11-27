@@ -19,6 +19,14 @@ GAME = "26.3"
 META_SHA1 = "daeed026145a189ff7234dcd8ed5b916dc18fa9b"
 MIXIN_URL = "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/sponge-mixin-0.17.4+mixin.0.8.7.jar"
 MIXIN_SHA256 = "1f0ae44db7295f8626f33b1dc0ad7f043d8954a8d6847247875fcc5dfcecc934"
+# Build-only dependencies of the Mixin processors; share the cached Fabric 0.19.5 artifacts.
+ASM_VERSION = "9.10.1"
+PROCESSOR_ASM = {
+    "asm": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb",
+    "asm-tree": "3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b",
+}
+MIXIN_PROCESSORS = ("org.spongepowered.tools.obfuscation.MixinObfuscationProcessorTargets",
+                    "org.spongepowered.tools.obfuscation.MixinObfuscationProcessorInjection")
 
 
 def get(url, path, algorithm, digest, offline):
@@ -63,6 +71,12 @@ def main():
     client = meta["downloads"]["client"]
     jar = get(client["url"], BUILD / "client.jar", "sha1", client["sha1"], args.offline)
     mixin = get(MIXIN_URL, BUILD / "mixin.jar", "sha256", MIXIN_SHA256, args.offline)
+    processor_jars = [
+        get(f"https://maven.fabricmc.net/org/ow2/asm/{name}/{ASM_VERSION}/{name}-{ASM_VERSION}.jar",
+            BUILD / "loader-tests" / "0.19.5" / f"{name}.jar", "sha256", digest, args.offline)
+        for name, digest in PROCESSOR_ASM.items()
+    ]
+    processor_path = os.pathsep.join(map(str, (mixin, *processor_jars)))
 
     def library(item):
         return get(item["url"], BUILD / "libs" / Path(item["path"]).name, "sha1", item["sha1"], args.offline)
@@ -79,10 +93,11 @@ def main():
         classes, tests = [Path(temp) / item for item in ("classes", "tests")]
         classes.mkdir()
         tests.mkdir()
-        flags = [javac, "--release", "25", "-encoding", "UTF-8", "-Xlint:deprecation,removal", "-Werror", "-proc:none"]
-        subprocess.run([*flags, "-cp", cp, "-d", str(classes), *sorted((ROOT / "src/main/java").rglob("*.java"))], check=True)
+        flags = [javac, "--release", "25", "-encoding", "UTF-8", "-Xlint:deprecation,removal", "-Werror"]
+        subprocess.run([*flags, "-proc:full", "--processor-path", processor_path, "-processor", ",".join(MIXIN_PROCESSORS),
+                        "-cp", cp, "-d", str(classes), *sorted((ROOT / "src/main/java").rglob("*.java"))], check=True, cwd=temp)
         test_cp = os.pathsep.join([str(classes), cp])
-        subprocess.run([*flags, "-cp", test_cp, "-d", str(tests), *sorted((ROOT / "tests").glob("*.java"))], check=True)
+        subprocess.run([*flags, "-proc:none", "-cp", test_cp, "-d", str(tests), *sorted((ROOT / "tests").glob("*.java"))], check=True)
         javap = str(args.java_home.resolve() / "bin" / ("javap" + exe))
         subprocess.run([sys.executable, str(ROOT / "tests/verify_hook.py"), javap, str(jar), str(classes)], check=True)
         subprocess.run([sys.executable, str(ROOT / "tests/verify_hook_negative.py"), javac, javap, str(jar), test_cp], check=True)
@@ -95,7 +110,7 @@ def main():
         files["META-INF/MANIFEST.MF"] = f"Manifest-Version: 1.0\r\nImplementation-Title: SignGuard\r\nImplementation-Version: {release}\r\n\r\n".encode()
         pack(ROOT / (name + ".jar"), files)
 
-    files = {key: (ROOT / key).read_bytes() for key in ("README.md", "build.py", "LICENSE")}
+    files = {key: (ROOT / key).read_bytes() for key in ("README.md", "CHANGELOG.md", "build.py", "LICENSE")}
     for subdir in ("src", "tests"):
         for path in (ROOT / subdir).rglob("*"):
             if path.is_file() and path.suffix in (".java", ".py", ".json", ".png"):

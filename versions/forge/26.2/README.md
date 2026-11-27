@@ -1,8 +1,8 @@
-# SignGuard 0.1.7 · Forge · Minecraft 26.2
+# SignGuard 0.1.8 · Forge · Minecraft 26.2
 
 Client-side protection against sign-based translation and keybind probing.
 
-Install `signguard-0.1.7+mc26.2-forge.jar` on a Minecraft Java 26.2 client running Forge 65.1.5 or newer within the 65.x series, with Java 25. No other mod or server installation is required. The native Forge Mods screen reads the icon, description, website and credits from Forge metadata. Mod Menu is a Fabric mod and is not required here.
+Install `signguard-0.1.8+mc26.2-forge.jar` on a Minecraft Java 26.2 client running Forge 65.1.5 or newer within the 65.x series, with Java 25. No other mod or server installation is required. The native Forge Mods screen reads the icon, description, website and credits from Forge metadata. Mod Menu is a Fabric mod and is not required here.
 
 When a sign editor opens, literal text is preserved; translated text uses the supplied fallback or identifier and keybinds use their identifiers. This release limits each editable line to 384 UTF-16 units, preserves intact Unicode pairs and prevents local translation or key resolution. The behavior is confined to sign editing: saving a rich-text sign can replace its original formatting or dynamic content.
 
@@ -12,6 +12,6 @@ When a sign editor opens, literal text is preserved; translated text uses the su
 
 ## Build and test
 
-Run `python3 build.py --java-home /path/to/jdk25` with Python 3.11+ and JDK 25. After the first build, use `--offline` to verify using the cached dependencies. The build checks the sanitizer, game packet codec, pack metadata and exact game hook. It rejects deprecated/removal API warnings. The runtime classes target Java 21 bytecode for Forge’s bundled Mixin 0.8.7; Minecraft 26.2 and Forge still require **Java 25** to launch.
+Run `python3 build.py --java-home /path/to/jdk25` with Python 3.11+ and JDK 25. After the first build, use `--offline` to verify using the cached dependencies. The build checks the sanitizer, game packet codec, pack metadata and exact game hook. Mixin checks the target class and injection during compilation; warnings, including deprecated or removal API usage, fail the build. The runtime classes target Java 21 bytecode for Forge’s bundled Mixin 0.8.7; Minecraft 26.2 and Forge still require **Java 25** to launch.
 
 All Rights Reserved. See [LICENSE](LICENSE).

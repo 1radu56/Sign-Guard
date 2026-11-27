@@ -1,9 +1,9 @@
 package ro.radu.signguard;
 
-import net.minecraft.network.chat.contents.KeybindContents;
-import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
+import net.minecraft.network.chat.contents.KeybindContents;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 /** Uses only text supplied by the server, never local translations or key mappings. */
@@ -18,49 +18,49 @@ public final class SafeSignText {
     public static String flatten(Component component) {
         if (component.getSiblings().isEmpty()) {
             String value = rawText(component.getContents());
-            return validUnicodePrefix(value, Math.min(value.length(), MAX_LENGTH));
+            int end = Math.min(value.length(), MAX_LENGTH);
+            int invalid = firstUnpairedSurrogate(value, end);
+            if (invalid < 0) return end == value.length() ? value : value.substring(0, end);
+            StringBuilder clean = new StringBuilder(end).append(value, 0, invalid);
+            clean.setLength(end); // Only retained characters are written into this buffer.
+            return repair(value, clean, invalid, end);
         }
         StringBuilder output = new StringBuilder();
-        append(component, output, 0, new int[]{MAX_COMPONENTS});
-        String value = output.toString();
-        return validUnicodePrefix(value, value.length());
+        append(component, output, 0, MAX_COMPONENTS);
+        // Check the assembled line so pairs split across components survive.
+        int invalid = firstUnpairedSurrogate(output, output.length());
+        return invalid < 0 ? output.toString() : repair(output, output, invalid, output.length());
     }
 
-    /**
-     * Preserve valid pairs across components; discard isolated surrogate halves.
-     * Validation runs after traversal, so length, depth and component limits are all covered.
-     * Valid, untruncated single lines keep their original String without copying.
-     */
-    private static String validUnicodePrefix(String value, int end) {
-        int firstInvalid = -1;
+    private static int firstUnpairedSurrogate(CharSequence value, int end) {
         for (int i = 0; i < end; i++) {
             char unit = value.charAt(i);
             if (Character.isHighSurrogate(unit)) {
-                if (i + 1 < end && Character.isLowSurrogate(value.charAt(i + 1))) {
-                    i++;
-                } else {
-                    firstInvalid = i;
-                    break;
-                }
+                if (i + 1 >= end || !Character.isLowSurrogate(value.charAt(i + 1))) return i;
+                i++;
             } else if (Character.isLowSurrogate(unit)) {
-                firstInvalid = i;
-                break;
+                return i;
             }
         }
-        if (firstInvalid < 0) return end == value.length() ? value : value.substring(0, end);
-        StringBuilder clean = new StringBuilder(end);
-        clean.append(value, 0, firstInvalid);
-        for (int i = firstInvalid; i < end; i++) {
+        return -1;
+    }
+
+    /** On composite lines the input and output share a buffer: writes always trail reads. */
+    private static String repair(CharSequence value, StringBuilder output, int firstInvalid, int end) {
+        int write = firstInvalid;
+        for (int i = firstInvalid + 1; i < end; i++) {
             char unit = value.charAt(i);
             if (Character.isHighSurrogate(unit)) {
                 if (i + 1 < end && Character.isLowSurrogate(value.charAt(i + 1))) {
-                    clean.append(unit).append(value.charAt(++i));
+                    output.setCharAt(write++, unit);
+                    output.setCharAt(write++, value.charAt(++i));
                 }
             } else if (!Character.isLowSurrogate(unit)) {
-                clean.append(unit);
+                output.setCharAt(write++, unit);
             }
         }
-        return clean.toString();
+        output.setLength(write);
+        return output.toString();
     }
 
     private static String rawText(ComponentContents contents) {
@@ -73,15 +73,15 @@ public final class SafeSignText {
         };
     }
 
-    private static void append(Component component, StringBuilder output, int depth, int[] remaining) {
-        if (remaining[0] <= 0 || output.length() >= MAX_LENGTH) return;
-        remaining[0]--;
-        if (depth > MAX_DEPTH) return;
+    private static int append(Component component, StringBuilder output, int depth, int remaining) {
+        remaining--;
+        if (depth > MAX_DEPTH) return remaining;
         String value = rawText(component.getContents());
         output.append(value, 0, Math.min(value.length(), MAX_LENGTH - output.length()));
         for (Component sibling : component.getSiblings()) {
-            if (remaining[0] <= 0 || output.length() >= MAX_LENGTH) break;
-            append(sibling, output, depth + 1, remaining);
+            if (remaining == 0 || output.length() >= MAX_LENGTH) break;
+            remaining = append(sibling, output, depth + 1, remaining);
         }
+        return remaining;
     }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "signguard",
-  "version": "0.1.7+mc1.21.11-fabric",
+  "version": "0.1.8+mc1.21.11-fabric",
   "name": "SignGuard",
   "description": "Client-side protection against sign-based translation and keybind probing.",
   "authors": [

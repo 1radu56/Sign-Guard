@@ -82,6 +82,7 @@ public class SafeSignTextTest {
         eq("ab",Component.literal("a\uDE00b"));
         eq("😀",Component.literal("\uDE00\uD83D😀\uDE00\uD83D"));
         eq("😀",Component.literal("\uD83D").append(Component.empty()).append("\uDE00"));
+        eq("a😀b", Component.literal("a\uDE00\uD83D").append("\uDE00b\uD83D"));
         eq("ab",Component.translatableWithFallback("probe", "a\uD83Db"));
         eq("ab",Component.keybind("a\uDE00b"));
         String originalUnicode=new String("Salut 😀 日本語");

@@ -1,3 +1,8 @@
+# 0.1.8 — Minecraft 1.21.1 / Fabric
+
+- Reduce temporary allocations when opening signs with multiple text components, preserving the same editable text and Unicode handling.
+- Reference the public sign editor class directly and verify its target after remapping to the production namespace.
+
 # 0.1.7 — Minecraft 1.21.1 / Fabric
 
 - Verify the compiled Minecraft 1.21.1 sign-editor method and redirect signature, including rejection of an incorrect handler parameter type.

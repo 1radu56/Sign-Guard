@@ -76,13 +76,13 @@ def main():
         loader = list(pool.map(lambda x: obtain(x, CACHE / 'loader-libs' / Path(x['path']).name), LOCK['loader']))
     bin_dir = args.java_home.resolve()/'bin'
     java, javac, javap = [str(bin_dir / (key + ('.exe' if os.name == 'nt' else ''))) for key in ('java','javac','javap')]
-    flags = [javac, '--release','21','-encoding','UTF-8','-proc:none','-Xlint:deprecation,removal','-Werror']
+    flags = [javac, '--release','21','-encoding','UTF-8','-Xlint:deprecation,removal','-Werror']
     with tempfile.TemporaryDirectory(dir=CACHE) as temp_dir:
         work = Path(temp_dir)
         tools, classes, tests = (work / x for x in ['tools', 'classes', 'tests'])
         for d in (tools, classes, tests):
             d.mkdir()
-        subprocess.run([*flags, '-cp', remapper, '-d', tools, *sorted((ROOT/'tools').glob('*.java'))], check=True)
+        subprocess.run([*flags, '-proc:none', '-cp', remapper, '-d', tools, *sorted((ROOT/'tools').glob('*.java'))], check=True)
         toolcp = cp(tools, remapper)
         tiny = work/'mappings.tiny'
         named = work/'client-mojmap.jar'
@@ -91,9 +91,13 @@ def main():
             subprocess.run([java, '-XX:ActiveProcessorCount=4', '-Xmx1200m', '-cp', toolcp, 'Remap', client, named, tiny,
                             'target', 'source'], stdout=log, stderr=subprocess.STDOUT, check=True)
         compile_cp = cp(named,*loader,*libs)
-        subprocess.run([*flags,'-cp',compile_cp,'-d',classes,*sorted((ROOT/'src/main/java').rglob('*.java'))],check=True)
+        # Use the pinned Forge Mixin, the game's Gson/Guava, and ASM from the build-time remapper.
+        processors = ('org.spongepowered.tools.obfuscation.MixinObfuscationProcessorTargets,'
+                      'org.spongepowered.tools.obfuscation.MixinObfuscationProcessorInjection')
+        subprocess.run([*flags,'-proc:full','--processor-path',cp(*loader,*libs,remapper),'-processor',processors,
+                        '-cp',compile_cp,'-d',classes,*sorted((ROOT/'src/main/java').rglob('*.java'))],check=True)
         test_cp = cp(classes,named,*libs,client)
-        subprocess.run([*flags,'-cp',test_cp,'-d',tests,*sorted((ROOT/'tests').glob('*.java'))],check=True)
+        subprocess.run([*flags,'-proc:none','-cp',test_cp,'-d',tests,*sorted((ROOT/'tests').glob('*.java'))],check=True)
         for test in ('SafeSignTextTest','GeneratedAudit','SignPacketRoundTripTest'):
             subprocess.run([java,'-Xmx512m','-cp',cp(tests,test_cp),test],cwd=work,check=True)
         subprocess.run([sys.executable,ROOT/'tests/verify_hook.py',javap,named,classes],check=True)
@@ -111,7 +115,7 @@ def main():
         output['META-INF/MANIFEST.MF'] = (f'Manifest-Version: 1.0\r\nImplementation-Title: SignGuard\r\n'
               f'Implementation-Version: {release}\r\nMixinConfigs: signguard.mixins.json\r\n\r\n').encode()
         archive(ROOT/(name+'.jar'), output)
-    files = {key:(ROOT/key).read_bytes() for key in ['LICENSE','README.md','build.py','build-lock.json']}
+    files = {key:(ROOT/key).read_bytes() for key in ['LICENSE','README.md','CHANGELOG.md','build.py','build-lock.json']}
     for sub in ['src','tools','tests']:
         for f in (ROOT/sub).rglob('*'):
             if f.is_file() and f.suffix in {'.java','.py','.json','.png','.toml','.mcmeta'}:

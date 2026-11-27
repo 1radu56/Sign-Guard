@@ -24,7 +24,7 @@ def fetch(url, path, sha1, offline):
         return path
     if offline:
         raise ValueError('Missing or invalid cached dependency: ' + str(path))
-    request = urllib.request.Request(url, headers={'User-Agent': 'SignGuard-build/0.1.7'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'SignGuard-build'})
     with urllib.request.urlopen(request, timeout=120) as response:
         data = response.read()
     if hashlib.sha1(data).hexdigest() != sha1:
@@ -76,15 +76,21 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         libs = list(pool.map(library, deps))
     mixin = next(p for p in libs if p.parent.name == 'forge' and p.name.startswith('mixin-'))
+    processor_deps = [library((data, 'processor')) for data in LOCK['processor_libraries']]
+    # Mixin's annotation processors load ASM and the game's Guava/Gson at compile time.
+    processor_support = [p for p in libs if p.name.startswith(('gson-', 'guava-'))]
+    processor_path = os.pathsep.join(map(str, [mixin, *processor_deps, *processor_support]))
+    processors = ('org.spongepowered.tools.obfuscation.MixinObfuscationProcessorTargets,'
+                  'org.spongepowered.tools.obfuscation.MixinObfuscationProcessorInjection')
     cp = os.pathsep.join(map(str,[gamejar,*libs]))
-    flags = [javac,'--release','21','-encoding','UTF-8','-Xlint:deprecation,removal','-Werror','-proc:none']
+    flags = [javac,'--release','21','-encoding','UTF-8','-Xlint:deprecation,removal','-Werror']
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         wd = Path(tmp)
         classes, tests = wd / 'classes', wd / 'tests'
         classes.mkdir(); tests.mkdir()
-        subprocess.run([*flags,'-cp',cp,'-d',str(classes),*sorted((ROOT/'src/main/java').rglob('*.java'))],check=True)
+        subprocess.run([*flags,'-proc:full','--processor-path',processor_path,'-processor',processors,'-cp',cp,'-d',str(classes),*sorted((ROOT/'src/main/java').rglob('*.java'))],check=True)
         testcp = os.pathsep.join([str(classes),cp])
-        subprocess.run([*flags,'-cp',testcp,'-d',str(tests),*sorted((ROOT/'tests').glob('*.java'))],check=True)
+        subprocess.run([*flags,'-proc:none','-cp',testcp,'-d',str(tests),*sorted((ROOT/'tests').glob('*.java'))],check=True)
         runtimecp = os.pathsep.join([str(tests),testcp])
         for test in ['SafeSignTextTest','GeneratedAudit','SignPacketRoundTripTest']:
             subprocess.run([java,'-Xmx512m','-cp',runtimecp,test],cwd=wd,check=True)
@@ -101,7 +107,7 @@ def main():
             f'Manifest-Version: 1.0\r\nImplementation-Title: SignGuard\r\nImplementation-Version: {version}\r\n'
             'MixinConfigs: signguard.mixins.json\r\n\r\n').encode()
         pack(ROOT/(name+'.jar'),entries)
-    sources = {f:(ROOT/f).read_bytes() for f in ['build.py','build-lock.json','README.md','LICENSE']}
+    sources = {f:(ROOT/f).read_bytes() for f in ['build.py','build-lock.json','README.md','CHANGELOG.md','LICENSE']}
     for directory in ('src','tests'):
         for p in (ROOT/directory).rglob('*'):
             if p.is_file() and p.suffix in {'.java','.py','.json','.toml','.png','.mcmeta'}:

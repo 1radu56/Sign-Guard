@@ -1,4 +1,4 @@
-# SignGuard 0.1.7 — Minecraft 1.21.1 / Fabric
+# SignGuard 0.1.8 — Minecraft 1.21.1 / Fabric
 
 Client-side protection against sign-based translation and keybind probing.
 
@@ -8,7 +8,7 @@ Minecraft Java 1.21.1; Fabric Loader 0.16.0+; Java 21.
 No Fabric API, Mod Menu, Freecam, or server-side installation is required.
 Mod Menu is optional. The supplied icon, original description, website, source repository and profile links are read from Fabric metadata. Mod Menu itself may require Fabric API modules; SignGuard does not.
 
-Install `signguard-0.1.7+mc1.21.1-fabric.jar` in your instance's `mods` folder, replacing the older SignGuard JAR.
+Install `signguard-0.1.8+mc1.21.1-fabric.jar` in your instance's `mods` folder, replacing the older SignGuard JAR.
 
 ## Protection and limits
 

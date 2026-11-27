@@ -80,7 +80,7 @@ def classpath(paths):
 
 
 def source_files():
-    paths = [ROOT / p for p in ['LICENSE', 'README.md', 'build.py', 'tests/loader-lock.json']]
+    paths = [ROOT / p for p in ['LICENSE', 'README.md', 'CHANGELOG.md', 'build.py', 'tests/loader-lock.json']]
     paths.extend(sorted((ROOT / 'tests').rglob('*.java')))
     paths.extend(sorted((ROOT / 'tests').glob('*.py')))
     paths.extend(sorted((ROOT / 'src/main/java').rglob('*.java')))
@@ -104,21 +104,24 @@ def main():
     exe = '.exe' if os.name == 'nt' else ''
     java, javac = (str(java_bin / (name + exe)) for name in ('java', 'javac'))
     game, libs, loader = dependencies(args.loader, args.offline)
-    compile_flags = [javac, '--release', '25', '-encoding', 'UTF-8', '-proc:none', '-Xlint:deprecation,removal', '-Werror']
+    compile_flags = [javac, '--release', '25', '-encoding', 'UTF-8', '-Xlint:deprecation,removal', '-Werror']
     compile_cp = classpath([game, *libs, *loader])
     with tempfile.TemporaryDirectory(dir=CACHE) as temporary:
         work = Path(temporary)
         mod_classes, test_classes, probe_classes = (work / p for p in ('classes', 'tests', 'probe'))
         for d in (mod_classes, test_classes, probe_classes):
             d.mkdir()
-        subprocess.run([*compile_flags, '-cp', compile_cp, '-d', str(mod_classes),
+        processors = 'org.spongepowered.tools.obfuscation.MixinObfuscationProcessorTargets,' \
+                     'org.spongepowered.tools.obfuscation.MixinObfuscationProcessorInjection'
+        subprocess.run([*compile_flags, '-proc:full', '--processor-path', classpath(loader), '-processor', processors,
+                        '-cp', compile_cp, '-d', str(mod_classes),
                         *sorted((ROOT / 'src/main/java').rglob('*.java'))], check=True)
         javap = str(java_bin / ('javap' + exe))
         subprocess.run([sys.executable, ROOT / 'tests/verify_hook.py', javap, game, mod_classes], check=True)
         subprocess.run([sys.executable, ROOT / 'tests/verify_hook_negative.py', javac, javap, game,
                         classpath([mod_classes, compile_cp])], check=True)
         test_cp = classpath([mod_classes, game, *libs])
-        subprocess.run([*compile_flags, '-cp', test_cp, '-d', str(test_classes),
+        subprocess.run([*compile_flags, '-proc:none', '-cp', test_cp, '-d', str(test_classes),
                         *sorted((ROOT / 'tests').glob('*.java'))], check=True)
         for test in ('SafeSignTextTest', 'GeneratedAudit', 'SignPacketRoundTripTest'):
             subprocess.run([java, '-cp', classpath([test_classes, test_cp]), test], cwd=work, check=True)
@@ -133,7 +136,7 @@ def main():
         run = work / 'run'
         mods = run / 'mods'
         mods.mkdir(parents=True)
-        subprocess.run([*compile_flags, '-cp', classpath(loader), '-d', str(probe_classes),
+        subprocess.run([*compile_flags, '-proc:none', '-cp', classpath(loader), '-d', str(probe_classes),
                         ROOT / 'tests/probe/LoaderProbe.java'], check=True)
         probe_meta = {'schemaVersion': 1, 'id': 'signguard_loader_probe', 'version': '1.0',
                       'environment': 'client', 'entrypoints': {'preLaunch': ['LoaderProbe']}}
@@ -144,6 +147,7 @@ def main():
             if mod:
                 shutil.copyfile(mod, mods / mod.name)
         command = [java, '-Dfabric.gameJarPath=' + str(game), '-Dfabric.gameVersion=' + GAME,
+                   '-Dsignguard.test.version=' + META['version'],
                    '-Dsignguard.test.modmenu=' + str(bool(args.mod_menu)).lower(), '-cp',
                    classpath([*loader, *libs, game]), 'net.fabricmc.loader.impl.launch.knot.KnotClient',
                    '--gameDir', str(run), '--version', GAME]

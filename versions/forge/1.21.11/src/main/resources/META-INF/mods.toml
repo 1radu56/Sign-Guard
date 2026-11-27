@@ -5,7 +5,7 @@ clientSideOnly=true
 
 [[mods]]
 modId="signguard"
-version="0.1.7+mc1.21.11-forge"
+version="0.1.8+mc1.21.11-forge"
 displayName="SignGuard"
 displayURL="https://1radu56.github.io/social-links/"
 authors="1radu56"

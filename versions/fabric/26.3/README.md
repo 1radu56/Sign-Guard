@@ -1,8 +1,8 @@
-# SignGuard 0.1.7 · Minecraft 26.3 / Fabric
+# SignGuard 0.1.8 · Minecraft 26.3 / Fabric
 
 Client-side protection against sign-based translation and keybind probing.
 
-Install `signguard-0.1.7+mc26.3-fabric.jar` in the client's `mods` folder. Requires Minecraft Java 26.3, Fabric Loader 0.19.5 or newer, and Java 25. No additional mods or server-side installation are required. Mod Menu can display the icon, description and links from Fabric metadata.
+Install `signguard-0.1.8+mc26.3-fabric.jar` in the client's `mods` folder. Requires Minecraft Java 26.3, Fabric Loader 0.19.5 or newer, and Java 25. No additional mods or server-side installation are required. Mod Menu can display the icon, description and links from Fabric metadata.
 
 When the sign editor opens, this build reads only the literal text, translation fallback or identifier, and keybind identifier supplied by the sign. It targets the single conversion to a string in the four-argument sign editor constructor for Minecraft 26.3. The selected front/back slot and the game's text filtering are preserved. Other displays retain their normal translations.
 
@@ -14,7 +14,7 @@ The four-line sign update packet allows 384 UTF-16 units per line. Text is bound
 
 ## Build and test
 
-Run `python3 build.py --java-home /path/to/jdk25`. The script verifies official dependency checksums and compiles for Java 25 with deprecated/removal warnings treated as errors. After the first build, `--offline` uses the same inputs from the cache. No downloaded game or library classes are packaged in the mod. The build checks the actual 26.3 editor bytecode, sanitizer and Unicode behavior, and round trips through the game's sign update packet.
+Run `python3 build.py --java-home /path/to/jdk25`. The build verifies dependency checksums and runs the Mixin annotation processors when compiling the mod. Warnings, including deprecated API usage, fail the build. After the first build, `--offline` uses the same cached inputs. No downloaded game or library classes are packaged in the mod. The build also checks the compiled hook against the actual 26.3 editor, tests Unicode handling, and round-trips the game's sign update packet.
 
 Run `python3 tests/probe/run.py --java-home /path/to/jdk25` to check the Mixin on real Fabric Loader versions before opening a window. For the optional integration, pass `--mod-menu /path/to/modmenu.jar --fabric-api /path/to/fabric-api.jar` using releases for 26.3. With Mod Menu installed, the probe also verifies the website, source and three profile/invite links via Mod Menu’s own metadata model. The headless checks do not open the graphical UI.
 

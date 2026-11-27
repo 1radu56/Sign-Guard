@@ -26,7 +26,8 @@ def verify(javap, game_jar, classes):
     if len(annotations) != 1: raise RuntimeError('Expected exactly one class Mixin annotation')
     exact_setting(annotations[0], 'remap', 'false')
     owners = re.findall(r'value=\[class L([^;]+);\]', annotations[0])
-    if owners != [OWNER.replace('.', '/')]: raise RuntimeError('Unexpected target class')
+    if owners != [OWNER.replace('.', '/')] or re.search(r'(?m)^\s*targets=', annotations[0]):
+        raise RuntimeError('Expected only the public sign editor class literal')
     members = re.split(r'(?m)^  (?=(?:public|private|protected|static)\b)', mixin)
     handlers = [b for b in members if HANDLER + '(' in b.split('\n', 1)[0]]
     if len(handlers) != 1: raise RuntimeError('Expected one redirect handler')

@@ -88,7 +88,12 @@ def main():
     remap_client('client-intermediary.jar', 'client-named.jar', 'yarn.tiny', 'intermediary', 'named')
     cp = os.pathsep.join([str(BUILD / 'client-named.jar'), str(BUILD / 'mixin.jar'), *map(str, game_libraries)])
     sources = sorted((ROOT / 'src/main/java').rglob('*.java'))
-    subprocess.run([javac, '-Xlint:deprecation,removal', '-Werror', '-proc:none', '--release', '21', '-cp', cp, '-d', str(directories['classes']), *map(str, sources)], check=True)
+    # The class is verified in Yarn's named namespace; explicit Intermediary selectors are
+    # independently checked against the mapped game and final mod below.
+    processor_path = os.pathsep.join([str(BUILD / 'mixin.jar'), str(remapper)])
+    subprocess.run([javac, '-Xlint:deprecation,removal', '-Werror', '-processorpath', processor_path,
+                    '-processor', 'org.spongepowered.tools.obfuscation.MixinObfuscationProcessorTargets',
+                    '--release', '21', '-cp', cp, '-d', str(directories['classes']), *map(str, sources)], check=True)
     testcp = os.pathsep.join([str(directories['classes']), cp])
     subprocess.run([javac, '-Xlint:deprecation,removal', '-Werror', '-proc:none', '--release', '21', '-cp', testcp, '-d', str(directories['tests']), *map(str, sorted(path for path in (ROOT / 'tests').glob('*.java') if path.name != 'IntermediarySmokeTest.java'))], check=True)
     for test in ['SafeSignTextTest', 'GeneratedAudit', 'SignPacketRoundTripTest']:

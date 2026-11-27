@@ -10,7 +10,7 @@ public final class LoaderProbe implements PreLaunchEntrypoint {
         try {
             var loader = FabricLoader.getInstance();
             var metadata = loader.getModContainer("signguard").orElseThrow().getMetadata();
-            if (!metadata.getVersion().getFriendlyString().equals("0.1.7+mc26.2-fabric"))
+            if (!metadata.getVersion().getFriendlyString().equals(System.getProperty("signguard.test.version")))
                 throw new AssertionError("Wrong mod version");
             if (loader.isModLoaded("modmenu") != Boolean.parseBoolean(System.getProperty("signguard.test.modmenu")))
                 throw new AssertionError("Probe Mod Menu presence does not match requested test");

@@ -9,6 +9,7 @@ def main(javac, javap, game, classpath):
     root = Path(__file__).resolve().parent.parent
     original = (root / 'src/main/java/ro/radu/signguard/mixin/SignEditScreenMixin.java').read_text()
     changes = [
+        ('public target as text', 'value = AbstractSignEditScreen.class', 'targets = "net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen"'),
         ('redirect remap', '        remap = false', '        remap = true'),
         ('class remap', 'remap = false)', 'remap = true)'),
         ('required count', 'require = 1', 'require = 0'),
@@ -32,7 +33,7 @@ def main(javac, javap, game, classpath):
             if result.returncode == 0: raise AssertionError('Verifier accepted incorrect ' + label)
             if 'RuntimeError:' not in result.stderr:
                 raise RuntimeError('Verifier failed unexpectedly for ' + label + ': ' + result.stderr)
-    print('PASS: rejected all 6 compiled incompatible annotation/handler mutations')
+    print(f'PASS: rejected all {len(changes)} compiled incompatible annotation/handler mutations')
 
 if __name__ == '__main__':
     if len(sys.argv) != 5: raise SystemExit('Usage: verify_hook_negative.py JAVAC JAVAP GAME_JAR CLASSPATH')

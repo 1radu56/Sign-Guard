@@ -86,6 +86,7 @@ public class SafeSignTextTest {
         eq("😀",Component.literal("\uD83D").append(Component.empty()).append("\uDE00"));
         eq("ab",Component.translatableWithFallback("probe", "a\uD83Db"));
         eq("ab",Component.keybind("a\uDE00b"));
+        eq("a😀b", Component.literal("a\uDE00\uD83D").append("\uDE00b\uD83D"));
         String originalUnicode=new String("Salut 😀 日本語");
         check(SafeSignText.flatten(Component.literal(originalUnicode))==originalUnicode,"Valid Unicode literal should reuse its string");
         System.out.println("PASS: " + checks + " sanitizer checks on actual Minecraft 1.21.11 classes");

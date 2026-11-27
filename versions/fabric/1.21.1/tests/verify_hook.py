@@ -9,7 +9,7 @@ HANDLER = 'signguard$safeEditableLine'
 SIGNATURE = '(Lnet/minecraft/class_8242;IZ)Lnet/minecraft/class_2561;'
 
 def exact_setting(body, name, expected):
-    found = re.findall(r'(?m)^\s*' + re.escape(name) + r'=(\S+)\s*$', body)
+    found = re.findall(r'(?m)^[ \t]*' + re.escape(name) + r'=([^\n]+)$', body)
     if found != [expected]:
         raise RuntimeError('Incorrect annotation setting ' + name + ': ' + repr(found))
 
@@ -25,8 +25,9 @@ def verify(javap, game_jar, classes):
     annotations = re.findall(r'(?ms)^    org\.spongepowered\.asm\.mixin\.Mixin\(\n(.*?)^    \)', mixin)
     if len(annotations) != 1: raise RuntimeError('Expected exactly one class Mixin annotation')
     exact_setting(annotations[0], 'remap', 'false')
-    owners = re.findall(r'targets=\["([^"\n]+)"\]', annotations[0])
-    if owners != [OWNER]: raise RuntimeError('Unexpected target class')
+    exact_setting(annotations[0], 'value', '[class L' + OWNER.replace('.', '/') + ';]')
+    if re.search(r'(?m)^[ \t]*targets=', annotations[0]):
+        raise RuntimeError('Public editor target must use only the class literal')
     members = re.split(r'(?m)^  (?=(?:public|private|protected|static)\b)', mixin)
     handlers = [b for b in members if HANDLER + '(' in b.split('\n', 1)[0]]
     if len(handlers) != 1: raise RuntimeError('Expected one redirect handler')

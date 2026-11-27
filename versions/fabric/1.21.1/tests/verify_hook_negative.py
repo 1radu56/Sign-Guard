@@ -10,7 +10,12 @@ def main(javac, javap, game, classpath, remapper, mappings, named_game):
     root = Path(__file__).resolve().parent.parent
     original = (root / 'src/main/java/ro/radu/signguard/mixin/SignEditScreenMixin.java').read_text()
     java = str(Path(javac).with_name('java.exe' if str(javac).endswith('.exe') else 'java'))
+    literal_target = 'value = AbstractSignEditScreen.class'
+    string_target = 'targets = "net.minecraft.class_7743"'
     changes = [
+        ('public target as string', literal_target, string_target),
+        ('extra string target', literal_target, literal_target + ', ' + string_target),
+        ('extra class target', literal_target, 'value = {AbstractSignEditScreen.class, Object.class}'),
         ('redirect remap', '        remap = false', '        remap = true'),
         ('class remap', 'remap = false)', 'remap = true)'),
         ('required count', 'require = 1', 'require = 0'),
@@ -39,7 +44,7 @@ def main(javac, javap, game, classpath, remapper, mappings, named_game):
             if result.returncode == 0: raise AssertionError('Verifier accepted incorrect ' + label)
             if 'RuntimeError:' not in result.stderr:
                 raise RuntimeError('Verifier failed unexpectedly for ' + label + ': ' + result.stderr)
-    print('PASS: rejected all 6 incompatible hooks after production Intermediary remapping')
+    print(f'PASS: rejected all {len(changes)} incompatible hooks after production Intermediary remapping')
 
 if __name__ == '__main__':
     if len(sys.argv) != 8: raise SystemExit('Usage: verify_hook_negative.py JAVAC JAVAP GAME_JAR CLASSPATH REMAPPER MAPPINGS NAMED_GAME')

@@ -1,8 +1,8 @@
-# SignGuard 0.1.7 · Fabric · Minecraft 26.2
+# SignGuard 0.1.8 · Fabric · Minecraft 26.2
 
 Client-side protection against sign-based translation and keybind probing.
 
-Install `signguard-0.1.7+mc26.2-fabric.jar` on a Minecraft Java 26.2 client with Fabric Loader 0.19.5 or later and Java 25. No server installation or additional mod is required. Mod Menu reads the icon, description and links from Fabric metadata.
+Install `signguard-0.1.8+mc26.2-fabric.jar` on a Minecraft Java 26.2 client with Fabric Loader 0.19.5 or later and Java 25. No server installation or additional mod is required. Mod Menu reads the icon, description and links from Fabric metadata.
 
 This version uses the official 26.2 class and method names. In the sign editor, literal text is preserved, translations use fallback text or their identifiers, and keybinds use their identifiers. Translation arguments are not substituted; other dynamic components are omitted. Saving a rich-text sign may replace its formatting or dynamic values. Only sign editing is affected.
 

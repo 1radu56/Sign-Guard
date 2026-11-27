@@ -16,7 +16,7 @@ public abstract class NativeProbe {
         boolean transformed = Arrays.stream(target.getDeclaredMethods()).anyMatch(m -> m.getName().contains("signguard$safeEditableLine"));
         if (!transformed) throw new AssertionError("SignGuard did not transform the real sign editor");
         var mod = FMLLoader.getCurrent().getLoadingModList().getModFileById("signguard").getMods().getFirst();
-        if (!mod.getModId().equals("signguard") || !mod.getVersion().toString().equals("0.1.7+mc1.21.11-neoforge")
+        if (!mod.getModId().equals("signguard") || !mod.getVersion().toString().equals("0.1.8+mc1.21.11-neoforge")
                 || !mod.getDisplayName().equals("SignGuard")
                 || !mod.getDescription().equals("Client-side protection against sign-based translation and keybind probing.")
                 || !mod.getLogoFile().orElseThrow().equals("assets/signguard/icon.png"))
