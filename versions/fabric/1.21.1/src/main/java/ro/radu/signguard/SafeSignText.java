@@ -1,0 +1,87 @@
+package ro.radu.signguard;
+
+import net.minecraft.text.KeybindTextContent;
+import net.minecraft.text.PlainTextContent;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextContent;
+import net.minecraft.text.TranslatableTextContent;
+
+/** Uses only text supplied by the server, never local translations or key mappings. */
+public final class SafeSignText {
+    // Minecraft 1.21.1 UpdateSignC2SPacket decodes at most 384 UTF-16 units per line.
+    private static final int MAX_LENGTH = 384;
+    private static final int MAX_DEPTH = 32;
+    private static final int MAX_COMPONENTS = 1024;
+
+    private SafeSignText() {}
+
+    public static String flatten(Text component) {
+        if (component.getSiblings().isEmpty()) {
+            String value = rawText(component.getContent());
+            return validUnicodePrefix(value, Math.min(value.length(), MAX_LENGTH));
+        }
+        StringBuilder output = new StringBuilder();
+        append(component, output, 0, new int[]{MAX_COMPONENTS});
+        String value = output.toString();
+        return validUnicodePrefix(value, value.length());
+    }
+
+    /**
+     * Preserve valid pairs across components; discard isolated surrogate halves.
+     * Validation runs after traversal, so length, depth and component limits are all covered.
+     * Valid, untruncated single lines keep their original String without copying.
+     */
+    private static String validUnicodePrefix(String value, int end) {
+        int firstInvalid = -1;
+        for (int i = 0; i < end; i++) {
+            char unit = value.charAt(i);
+            if (Character.isHighSurrogate(unit)) {
+                if (i + 1 < end && Character.isLowSurrogate(value.charAt(i + 1))) {
+                    i++;
+                } else {
+                    firstInvalid = i;
+                    break;
+                }
+            } else if (Character.isLowSurrogate(unit)) {
+                firstInvalid = i;
+                break;
+            }
+        }
+        if (firstInvalid < 0) return end == value.length() ? value : value.substring(0, end);
+        StringBuilder clean = new StringBuilder(end);
+        clean.append(value, 0, firstInvalid);
+        for (int i = firstInvalid; i < end; i++) {
+            char unit = value.charAt(i);
+            if (Character.isHighSurrogate(unit)) {
+                if (i + 1 < end && Character.isLowSurrogate(value.charAt(i + 1))) {
+                    clean.append(unit).append(value.charAt(++i));
+                }
+            } else if (!Character.isLowSurrogate(unit)) {
+                clean.append(unit);
+            }
+        }
+        return clean.toString();
+    }
+
+    private static String rawText(TextContent contents) {
+        return switch (contents) {
+            case PlainTextContent plain -> plain.string();
+            case TranslatableTextContent translated ->
+                translated.getFallback() != null ? translated.getFallback() : translated.getKey();
+            case KeybindTextContent keybind -> keybind.getKey();
+            default -> ""; // Never resolve unknown dynamic contents on the client.
+        };
+    }
+
+    private static void append(Text component, StringBuilder output, int depth, int[] remaining) {
+        if (remaining[0] <= 0 || output.length() >= MAX_LENGTH) return;
+        remaining[0]--;
+        if (depth > MAX_DEPTH) return;
+        String value = rawText(component.getContent());
+        output.append(value, 0, Math.min(value.length(), MAX_LENGTH - output.length()));
+        for (Text sibling : component.getSiblings()) {
+            if (remaining[0] <= 0 || output.length() >= MAX_LENGTH) break;
+            append(sibling, output, depth + 1, remaining);
+        }
+    }
+}

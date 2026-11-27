@@ -1,0 +1,7 @@
+build/
+__pycache__/
+*.pyc
+*.class
+*.log
+signguard-*+mc*-fabric.jar
+signguard-*+mc*-fabric-sources.zip
