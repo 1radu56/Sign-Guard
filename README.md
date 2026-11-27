@@ -1,67 +1,46 @@
 # SignGuard
 
+<img src="src/main/resources/assets/signguard/icon.png" width="64" height="64" align="right" alt="SignGuard icon">
+
 Client-side protection against sign-based translation and keybind probing.
 
-## Fabric builds
+[CurseForge downloads](https://www.curseforge.com/minecraft/mc-mods/sign-guard) · [Modrinth](https://modrinth.com/mod/sign-guard) · [Discord](https://discord.gg/DdnCNUA3yF) · [Website](https://1radu56.github.io/social-links/)
 
-Each folder contains the source, build script and tests for one exact Minecraft version. Download the JAR matching your game version. Mod Menu is optional.
+## What happens when you edit a sign?
 
-| Minecraft | Source | Java |
-| --- | --- | --- |
-| 26.3 | [Fabric 26.3](versions/fabric/26.3/) | 25 |
-| 26.2 | [Fabric 26.2](versions/fabric/26.2/) | 25 |
-| 1.21.11 | [Fabric 1.21.11](src/main/) (built from the repository root) | 21 |
-| 1.21.1 | [Fabric 1.21.1](versions/fabric/1.21.1/) | 21 |
+Minecraft can display a translation or the name of a locally assigned key on a sign. When the editor opens, it normally converts that content to plain text. If the client sends the resolved text back, it can reveal information about its language, key bindings or installed mods.
 
-## Minecraft 1.21.11 (repository root)
+SignGuard changes how the **editor** prepares its lines. For example, a sign containing `key.jump` still displays your usual key name in the world, but the editor receives the literal text `key.jump`. For a translation, the editor uses the fallback supplied with the sign, or the translation identifier if no fallback was supplied. Ordinary sign text stays readable.
 
-### Requirements
+This protection is specific to sign editing. Other ways a server or another mod can obtain client information are outside its scope. Saving a rich-text sign can replace its formatting or dynamic content with plain text.
 
-Minecraft Java 1.21.11; Fabric Loader 0.18.1+; Java 21.
-No Fabric API, Mod Menu, Freecam, or server-side installation is required.
-Mod Menu is optional. The supplied icon, original description, website, source repository and profile links are read from Fabric metadata. Mod Menu itself may require Fabric API modules; SignGuard does not.
+## Install a published build
 
-Install `signguard-0.1.7+mc1.21.11-fabric.jar` in your instance's `mods` folder, replacing the older SignGuard JAR.
+Choose a JAR for **both** your Minecraft version and your loader from the download pages above. Put it in your instance’s `mods` folder, remove any older SignGuard JAR from that folder, and restart Minecraft. SignGuard runs on the client with no configuration or server installation. Its Fabric builds do not require Fabric API or Mod Menu; installing Mod Menu adds an optional way to view the icon and links.
 
-### Protection and limits
+## Fabric 0.1.7 source
 
-This dedicated build intercepts Minecraft 1.21.11's sign-editor line preparation.
-It uses only supplied literal text, translation fallback text or original identifiers, and keybind identifiers. It never resolves local translations or keys.
-Translation arguments stay literal; unsupported dynamic content is omitted.
-Output is limited to 384 UTF-16 units per line to match this game's sign-update packet decoder. Valid surrogate pairs across text components are preserved; isolated surrogate halves are discarded. Traversal is limited to depth 32 and 1024 visited components.
+Each row links to the code for that exact game version. CurseForge also hosts releases for other loaders; the table describes the Fabric source in this repository. A source update on GitHub does not replace a published JAR on CurseForge or Modrinth.
 
-SignGuard targets sign-based information disclosure. It does not conceal the client brand, information sent by other mods, or behavioral detection. Saving rich-text signs can replace their original components with literal text. The unresolved mcpvp.club report is not claimed fixed by this release.
+| Minecraft | Minimum Fabric Loader tested | Java used for testing | Source |
+| --- | --- | --- | --- |
+| 26.3 | 0.19.5 | 25 | [26.3 project](versions/fabric/26.3/) |
+| 26.2 | 0.19.5 | 25 | [26.2 project](versions/fabric/26.2/) |
+| 1.21.11 | 0.18.1 | 21 | [Source](src/main/) · [Build script](build.py) at the repository root |
+| 1.21.1 | 0.16.0 | 21 | [1.21.1 project](versions/fabric/1.21.1/) |
 
-### Links
+**What changed in 0.1.7:** the sign filter keeps the existing translation and keybind behavior. It now limits each editable line to **384 UTF-16 units** to match the game's sign-update packet. The old filter could return up to 4096. For example, on Fabric 26.3 a 385-character ASCII line could not be sent by 0.1.5; 0.1.7 trims it to 384. Unicode pairs are kept intact when trimming.
 
-Website: https://1radu56.github.io/social-links/
-Sources: https://github.com/1radu56/Sign-Guard
-Discord: https://discord.gg/DdnCNUA3yF
-CurseForge: https://www.curseforge.com/members/1radu56/projects
-Modrinth: https://modrinth.com/user/1radu56
+## Build and verify
 
-### Build and verification
+From the project directory for your Minecraft version (the repository root for 1.21.11), run:
 
-Python 3 and JDK 21:
-`python3 build.py --java-home /path/to/jdk`
-Use `--offline` after dependencies are cached; pinned dependency checksums are still verified.
-
-The build verifies Unicode handling, bounded traversal, real sign-packet codec round trips, production Intermediary smoke cases, and the exact compiled Mixin hook against Minecraft 1.21.11. It also rejects deliberately incompatible hook variants. Java compilation rejects deprecation/removal warnings.
-
-After building, run actual loader/Mixin prelaunch probes:
-`python3 tests/probe/run.py --java-home /path/to/jdk`
-Optional Mod Menu presence tests add `--mod-menu /path/to/modmenu.jar --fabric-api /path/to/fabric-api.jar`.
-These probes verify discovery, metadata and transformation, then stop before opening a window. They do not verify graphical UI rendering or server-specific detector behavior.
-
-For an in-game test, use Creative with commands enabled. Place support with `/setblock ~1 ~-1 ~ minecraft:stone`, then without moving:
-
-```mcfunction
-/setblock ~1 ~ ~ minecraft:oak_sign{front_text:{messages:[{text:"",extra:[{translate:"block.minecraft.stone"}]},{text:"",extra:[{keybind:"key.jump"}]},{text:"SignGuard test"},{text:""}]}}
+```sh
+python3 build.py --java-home /path/to/jdk
 ```
 
-Open the front with an empty hand. Expected editor lines: `block.minecraft.stone`, `key.jump`, `SignGuard test`. The world-rendered sign remains normally translated. Recreate the sign between comparisons, since saving can flatten its contents.
+Use the JDK in the table. The tests exercise the text filter, Unicode boundaries and the game's sign-update packet. Headless Fabric checks verify that the mod loads and its edit-screen hook applies, with and without Mod Menu. They do not replace a manual test of opening, editing and saving a sign in game.
 
-### License
+## License
 
-Copyright (c) 2026 1radu56. All Rights Reserved. See LICENSE.
-The source archive and runtime JAR carry the same release license. No third-party dependencies or game code are included in the runtime JAR. The changelog and tests are source-only; no changelog or log files are packaged in the runtime JAR.
+The 0.1.7 source, artwork and binaries in this series are **All Rights Reserved**. See [LICENSE](LICENSE). For an older release, refer to the license shipped with that release.
