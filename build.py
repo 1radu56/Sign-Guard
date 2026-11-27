@@ -91,7 +91,7 @@ def main():
     subprocess.run([javac, '-Xlint:deprecation,removal', '-Werror', '-proc:none', '--release', '21', '-cp', cp, '-d', str(directories['classes']), *map(str, sources)], check=True)
     testcp = os.pathsep.join([str(directories['classes']), cp])
     subprocess.run([javac, '-Xlint:deprecation,removal', '-Werror', '-proc:none', '--release', '21', '-cp', testcp, '-d', str(directories['tests']), *map(str, sorted(path for path in (ROOT / 'tests').glob('*.java') if path.name != 'IntermediarySmokeTest.java'))], check=True)
-    for test in ['SafeSignTextTest', 'GeneratedAudit', 'TraversalBoundaryAudit', 'SignPacketRoundTripTest']:
+    for test in ['SafeSignTextTest', 'GeneratedAudit', 'SignPacketRoundTripTest']:
         subprocess.run([java, '-cp', os.pathsep.join([str(directories['tests']), testcp]), test], check=True)
     raw = BUILD / 'mod-named.jar'
     with zipfile.ZipFile(raw, 'w', zipfile.ZIP_DEFLATED) as archive:

@@ -21,11 +21,9 @@ SignGuard targets sign-based information disclosure. It does not conceal the cli
 
 ## Links
 
-Website: https://1radu56.github.io/social-links/
-Sources: https://github.com/1radu56/Sign-Guard
-Discord: https://discord.gg/DdnCNUA3yF
-CurseForge: https://www.curseforge.com/members/1radu56/projects
-Modrinth: https://modrinth.com/user/1radu56
+[Website](https://1radu56.github.io/social-links/) · [Discord](https://discord.gg/DdnCNUA3yF) · [Modrinth](https://modrinth.com/user/1radu56) · [Curse Forge](https://www.curseforge.com/members/1radu56/projects)
+
+[Source code on GitHub](https://github.com/1radu56/Sign-Guard)
 
 ## Build and verification
 

@@ -14,6 +14,8 @@ Run `python3 build.py --java-home /path/to/jdk-25`. The build downloads hash-che
 
 Use `--offline` after the initial build. The minimum tested loader is selected by default; use `--loader 0.20.1` for the other tested version. To test with Mod Menu, pass `--mod-menu /path/to/modmenu.jar` and a separate `--test-dependency /path/to/dependency.jar` for each of its own dependencies. These tests stop before opening a graphical window.
 
-[Website](https://1radu56.github.io/social-links/) · [Sources](https://github.com/1radu56/Sign-Guard) · [Discord](https://discord.gg/DdnCNUA3yF) · [Modrinth](https://modrinth.com/user/1radu56) · [CurseForge](https://www.curseforge.com/members/1radu56/projects)
+[Website](https://1radu56.github.io/social-links/) · [Discord](https://discord.gg/DdnCNUA3yF) · [Modrinth](https://modrinth.com/user/1radu56) · [Curse Forge](https://www.curseforge.com/members/1radu56/projects)
+
+[Source code on GitHub](https://github.com/1radu56/Sign-Guard)
 
 All Rights Reserved. See [LICENSE](LICENSE).

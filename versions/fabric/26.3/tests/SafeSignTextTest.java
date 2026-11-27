@@ -14,6 +14,10 @@ public class SafeSignTextTest {
         String actual = SafeSignText.flatten(input);
         check(expected.equals(actual), expected + " != " + actual);
     }
+    private static Component nested(Component leaf, int wrappers) {
+        for (int i = 0; i < wrappers; i++) leaf = Component.empty().append(leaf);
+        return leaf;
+    }
     private static Component guarded(ComponentContents contents, List<Component> siblings) {
         return (Component) Proxy.newProxyInstance(Component.class.getClassLoader(), new Class<?>[]{Component.class}, (proxy, method, args) -> {
             return switch (method.getName()) {
@@ -35,9 +39,7 @@ public class SafeSignTextTest {
         eq("", Component.literal(""));
         eq("x".repeat(384), Component.literal("x".repeat(6000)));
         eq("x".repeat(384), Component.literal("x".repeat(378)).append("x".repeat(100)));
-        Component deep=Component.literal("deep");
-        for(int i=0;i<100;i++) deep=Component.literal("").append(deep);
-        eq("", deep);
+        eq("", nested(Component.literal("deep"), 100));
         Component cycle=Component.literal("c");cycle.getSiblings().add(cycle);
         eq("c".repeat(33), cycle);
         Component wide=Component.empty();
@@ -67,16 +69,15 @@ public class SafeSignTextTest {
         eq("x".repeat(383), Component.translatableWithFallback("probe", "x".repeat(383)+"😀"));
         eq("x".repeat(383), Component.keybind("x".repeat(383)+"😀"));
         Component depthCut=Component.literal("\uD83D").append("\uDE00");
-        for(int n=0;n<32;n++) depthCut=Component.empty().append(depthCut);
-        eq("",depthCut);
+        eq("", nested(depthCut, 32));
         Component budgetCut=Component.empty();
         for(int n=0;n<1022;n++) budgetCut.getSiblings().add(Component.empty());
         budgetCut.getSiblings().add(Component.literal("\uD83D"));
         budgetCut.getSiblings().add(Component.literal("\uDE00"));
         eq("",budgetCut);
-        Component skippedHigh=Component.literal("\uD83D");
-        for(int n=0;n<34;n++) skippedHigh=Component.empty().append(skippedHigh);
-        eq(" tail",Component.empty().append(skippedHigh).append("\uDE00 tail"));
+        Component high = Component.literal("\uD83D");
+        eq("", Component.empty().append(nested(high, 33)).append("\uDE00"));
+        eq(" tail", Component.empty().append(nested(high, 34)).append("\uDE00 tail"));
         eq("ab",Component.literal("a\uD83Db"));
         eq("ab",Component.literal("a\uDE00b"));
         eq("😀",Component.literal("\uDE00\uD83D😀\uDE00\uD83D"));

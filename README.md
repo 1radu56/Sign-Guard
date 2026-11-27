@@ -4,7 +4,7 @@
 
 Client-side protection against sign-based translation and keybind probing.
 
-[CurseForge downloads](https://www.curseforge.com/minecraft/mc-mods/sign-guard) · [Modrinth](https://modrinth.com/mod/sign-guard) · [Discord](https://discord.gg/DdnCNUA3yF) · [Website](https://1radu56.github.io/social-links/)
+[Website](https://1radu56.github.io/social-links/) · [Discord](https://discord.gg/DdnCNUA3yF) · [Modrinth](https://modrinth.com/mod/sign-guard) · [Curse Forge](https://www.curseforge.com/minecraft/mc-mods/sign-guard)
 
 ## What happens when you edit a sign?
 

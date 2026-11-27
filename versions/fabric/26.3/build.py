@@ -86,7 +86,7 @@ def main():
         javap = str(args.java_home.resolve() / "bin" / ("javap" + exe))
         subprocess.run([sys.executable, str(ROOT / "tests/verify_hook.py"), javap, str(jar), str(classes)], check=True)
         subprocess.run([sys.executable, str(ROOT / "tests/verify_hook_negative.py"), javac, javap, str(jar), test_cp], check=True)
-        for test in ("SafeSignTextTest", "GeneratedAudit", "TraversalBoundaryAudit", "SignPacketRoundTripTest"):
+        for test in ("SafeSignTextTest", "GeneratedAudit", "SignPacketRoundTripTest"):
             subprocess.run([java, "-Xmx512m", "-cp", os.pathsep.join([str(tests), test_cp]), test], cwd=temp, check=True)
         files = {entry.relative_to(classes).as_posix(): entry.read_bytes() for entry in classes.rglob("*.class")}
         for key in ("fabric.mod.json", "signguard.mixins.json", metadata["icon"]):

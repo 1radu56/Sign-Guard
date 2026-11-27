@@ -14,6 +14,10 @@ public class SafeSignTextTest {
         String actual = SafeSignText.flatten(input);
         check(expected.equals(actual), expected + " != " + actual);
     }
+    private static Text wrapInEmptyParents(Text child, int levels) {
+        for (int i = 0; i < levels; i++) child = Text.empty().append(child);
+        return child;
+    }
     private static Text guarded(TextContent contents, List<Text> siblings) {
         return (Text) Proxy.newProxyInstance(Text.class.getClassLoader(), new Class<?>[]{Text.class}, (proxy, method, args) -> {
             return switch (method.getName()) {
@@ -66,17 +70,14 @@ public class SafeSignTextTest {
         eq("😀", Text.literal("\uD83D").append("\uDE00"));
         eq("x".repeat(383), Text.translatableWithFallback("probe", "x".repeat(383)+"😀"));
         eq("x".repeat(383), Text.keybind("x".repeat(383)+"😀"));
-        Text depthCut=Text.literal("\uD83D").append("\uDE00");
-        for(int n=0;n<32;n++) depthCut=Text.empty().append(depthCut);
-        eq("",depthCut);
+        eq("", wrapInEmptyParents(Text.literal("\uD83D").append("\uDE00"), 32));
         Text budgetCut=Text.empty();
         for(int n=0;n<1022;n++) budgetCut.getSiblings().add(Text.empty());
         budgetCut.getSiblings().add(Text.literal("\uD83D"));
         budgetCut.getSiblings().add(Text.literal("\uDE00"));
         eq("",budgetCut);
-        Text skippedHigh=Text.literal("\uD83D");
-        for(int n=0;n<34;n++) skippedHigh=Text.empty().append(skippedHigh);
-        eq(" tail",Text.empty().append(skippedHigh).append("\uDE00 tail"));
+        eq("", Text.empty().append(wrapInEmptyParents(Text.literal("\uD83D"), 33)).append("\uDE00"));
+        eq(" tail", Text.empty().append(wrapInEmptyParents(Text.literal("\uD83D"), 34)).append("\uDE00 tail"));
         eq("ab",Text.literal("a\uD83Db"));
         eq("ab",Text.literal("a\uDE00b"));
         eq("😀",Text.literal("\uDE00\uD83D😀\uDE00\uD83D"));

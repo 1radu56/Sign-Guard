@@ -8,7 +8,9 @@ When the sign editor opens, this build reads only the literal text, translation 
 
 The four-line sign update packet allows 384 UTF-16 units per line. Text is bounded accordingly, preserving valid Unicode pairs across components and dropping isolated surrogates. Depth and work are also bounded. Unsupported dynamic content is omitted, and fallback placeholders remain literal. Saving rich signs can replace their original components with literal text. This protection applies to sign-editor disclosure only.
 
-[Website](https://1radu56.github.io/social-links/) · [Sources](https://github.com/1radu56/Sign-Guard) · [Discord](https://discord.gg/DdnCNUA3yF) · [Modrinth](https://modrinth.com/user/1radu56) · [CurseForge](https://www.curseforge.com/members/1radu56/projects)
+[Website](https://1radu56.github.io/social-links/) · [Discord](https://discord.gg/DdnCNUA3yF) · [Modrinth](https://modrinth.com/user/1radu56) · [Curse Forge](https://www.curseforge.com/members/1radu56/projects)
+
+[Source code on GitHub](https://github.com/1radu56/Sign-Guard)
 
 ## Build and test
 
