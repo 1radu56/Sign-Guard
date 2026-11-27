@@ -14,6 +14,4 @@ When a sign editor opens, literal text is preserved; translated text uses the su
 
 Run `python3 build.py --java-home /path/to/jdk25` with Python 3.11+ and JDK 25. After the first build, use `--offline` to verify using the cached dependencies. The build checks the sanitizer, game packet codec, pack metadata and exact game hook. It rejects deprecated/removal API warnings. The runtime classes target Java 21 bytecode for Forge’s bundled Mixin 0.8.7; Minecraft 26.3 and Forge still require **Java 25** to launch.
 
-The [shared Forge verification tool](https://github.com/1radu56/Sign-Guard/tree/main/verification/forge) checks an installed official Forge client and exits after confirming the transformed sign editor, before opening a graphical window.
-
 All Rights Reserved. See [LICENSE](LICENSE).
