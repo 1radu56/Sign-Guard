@@ -1,0 +1,9 @@
+{
+  "game": "1.21.1",
+  "gameManifestSha1": "dfd8a7b2515a97eeea2c32af7645bc7794911eec",
+  "defaultLoader": "21.1.262",
+  "installers": {
+    "21.1.262": "e86f5d78ed310465bd1ecf79823abcbc58782699b068ac776f4c5e226d994a8f",
+    "21.1.268": "6e9da1f350ab34b303ebdec2d446389bd176632d84b61f7ba52eb5a80086c8ff"
+  }
+}

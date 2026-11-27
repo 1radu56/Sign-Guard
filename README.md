@@ -22,12 +22,12 @@ Choose a JAR for **both** your Minecraft version and your loader from the downlo
 
 Choose your exact Minecraft version and loader. Each link opens the corresponding source project. The loader numbers are the versions used to build and check these ports; see the project for its declared compatibility range. A GitHub source update does not replace a published JAR on CurseForge or Modrinth.
 
-| Minecraft | Java | Fabric Loader | Forge |
-| --- | --- | --- | --- |
-| 26.3 | 25 | [0.19.5](versions/fabric/26.3/) | [66.0.13](versions/forge/26.3/) |
-| 26.2 | 25 | [0.19.5](versions/fabric/26.2/) | [65.1.5](versions/forge/26.2/) |
-| 1.21.11 | 21 | [0.18.1](src/main/) | [61.2.4](versions/forge/1.21.11/) |
-| 1.21.1 | 21 | [0.16.0](versions/fabric/1.21.1/) | [52.1.20](versions/forge/1.21.1/) |
+| Minecraft | Java | Fabric Loader | Forge | NeoForge |
+| --- | --- | --- | --- | --- |
+| 26.3 | 25 | [0.19.5](versions/fabric/26.3/) | [66.0.13](versions/forge/26.3/) | [26.3.0.88](versions/neoforge/26.3/) |
+| 26.2 | 25 | [0.19.5](versions/fabric/26.2/) | [65.1.5](versions/forge/26.2/) | [26.2.0.93](versions/neoforge/26.2/) |
+| 1.21.11 | 21 | [0.18.1](src/main/) | [61.2.4](versions/forge/1.21.11/) | [21.11.42](versions/neoforge/1.21.11/) |
+| 1.21.1 | 21 | [0.16.0](versions/fabric/1.21.1/) | [52.1.20](versions/forge/1.21.1/) | [21.1.262](versions/neoforge/1.21.1/) |
 
 **What changed in 0.1.7:** the sign filter keeps the existing translation and keybind behavior. It now limits each editable line to **384 UTF-16 units** to match the game's sign-update packet. The old filter could return up to 4096. For example, on Fabric 26.3 a 385-character ASCII line could not be sent by 0.1.5; 0.1.7 trims it to 384. Unicode pairs are kept intact when trimming.
 

@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[11,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="signguard"
+version="0.1.7+mc26.2-neoforge"
+displayName="SignGuard"
+displayURL="https://1radu56.github.io/social-links/"
+authors="1radu56"
+description="Client-side protection against sign-based translation and keybind probing."
+iconFile="assets/signguard/icon.png"
+iconBlur=false
+
+[[mixins]]
+config="signguard.mixins.json"
+
+[[dependencies.signguard]]
+modId="neoforge"
+type="required"
+versionRange="[26.2.0.93,26.3)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.signguard]]
+modId="minecraft"
+type="required"
+versionRange="[26.2]"
+ordering="NONE"
+side="CLIENT"
+
+[features.signguard]
+javaVersion="[25,)"
