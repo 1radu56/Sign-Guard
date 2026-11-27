@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "signguard",
+  "version": "0.1.7+mc1.21.11-fabric",
+  "name": "SignGuard",
+  "description": "Client-side protection against sign-based translation and keybind probing.",
+  "authors": [
+    "1radu56"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "client",
+  "mixins": [
+    "signguard.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  },
+  "icon": "assets/signguard/icon.png",
+  "contact": {
+    "homepage": "https://1radu56.github.io/social-links/",
+    "sources": "https://github.com/1radu56/Sign-Guard"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://discord.gg/DdnCNUA3yF",
+        "modmenu.curseforge": "https://www.curseforge.com/members/1radu56/projects",
+        "modmenu.modrinth": "https://modrinth.com/user/1radu56"
+      }
+    }
+  }
+}
