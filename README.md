@@ -12,8 +12,14 @@ A server can send a sign containing a translation key from a particular mod and 
 
 SignGuard changes what the editor sends back. For translations, it uses the fallback text supplied by the sign, or the original key if there is no fallback. For keybinds, it keeps the key itself. For example, if you jump with **Space**, the sign can still show **Space** in the world, but the editor uses `key.jump`.
 
-This only affects sign editing. Saving a sign with formatting or dynamic text can turn it into plain text.
+**When you edit a sign:** SignGuard only changes what the editor sees. If the sign contains formatting or dynamic text, saving your edits can replace it with plain text.
 
-See the [changelog](CHANGELOG.md) for updates by Minecraft version and loader.
+---
 
-**License:** [All Rights Reserved](LICENSE).
+## Release notes
+
+Read the [changelog](CHANGELOG.md) for the latest changes, or jump to the [notes for your Minecraft version and loader](CHANGELOG.md#changelogs-by-loader).
+
+## License
+
+All rights reserved. See the [SignGuard license](LICENSE).

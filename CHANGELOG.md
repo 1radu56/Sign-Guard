@@ -2,25 +2,30 @@
 
 ## 0.1.8
 
-- Reduced temporary memory use when opening signs with text made of multiple components. The text shown in the editor stays the same, including when an emoji spans two components.
-- Updated checks for the sign editor hook in each build. The mod keeps using the editor and class names appropriate for its Minecraft version and loader.
+- Opening a sign whose text is made of several parts now uses less temporary memory. The editor shows the same text as before, even when an emoji is split between two parts.
+- Each build now verifies that SignGuard hooks into the correct sign editor for its Minecraft version and loader.
 
-The root project is the Fabric build for Minecraft 1.21.11. It now references the public editor class directly and checks its target after remapping to the names Fabric uses at runtime. For the other builds, see the notes below or [open this index on GitHub](https://github.com/1radu56/Sign-Guard/blob/main/CHANGELOG.md).
+### Fabric 1.21.11
 
-| Minecraft | Fabric | Forge | NeoForge |
-| --- | --- | --- | --- |
-| 1.21.1 | [Notes](versions/fabric/1.21.1/CHANGELOG.md) | [Notes](versions/forge/1.21.1/CHANGELOG.md) | [Notes](versions/neoforge/1.21.1/CHANGELOG.md) |
-| 1.21.11 | Root build (see above) | [Notes](versions/forge/1.21.11/CHANGELOG.md) | [Notes](versions/neoforge/1.21.11/CHANGELOG.md) |
-| 26.2 | [Notes](versions/fabric/26.2/CHANGELOG.md) | [Notes](versions/forge/26.2/CHANGELOG.md) | [Notes](versions/neoforge/26.2/CHANGELOG.md) |
-| 26.3 | [Notes](versions/fabric/26.3/CHANGELOG.md) | [Notes](versions/forge/26.3/CHANGELOG.md) | [Notes](versions/neoforge/26.3/CHANGELOG.md) |
+This build now references the editor class directly. The build also checks the editor hook after remapping, using the class and method names Fabric sees at runtime.
 
-## 0.1.7 — Minecraft 1.21.11 / Fabric
+## 0.1.7
 
-- Set the new release license to All Rights Reserved and include it in both deliverables.
-- Replace the icon with the supplied PNG, unchanged.
-- Preserve the original description; use the supplied website, Discord invite, GitHub source repository, and CurseForge and Modrinth profile links in Mod Menu.
-- Fix a protocol-size mismatch: limit sign-editor output to 384 UTF-16 units, matching the 1.21.11 sign-update decoder instead of the previous 4096-unit cap.
-- Retain surrogate-safe handling and traversal bounds; test round trips through the actual game packet codec.
-- Isolate loader probes from previous test runs and exclude stale JARs from test/compile classpaths.
-- Derive artifact names and manifest version from release metadata.
-- Keep dependencies optional and reject deprecated/removal compiler warnings.
+*Fabric for Minecraft 1.21.11*
+
+- Fixed the editable line limit: it now matches Minecraft’s sign update packet (384 UTF-16 units instead of 4,096). Unicode characters stay intact across text components, and the existing traversal limits remain in place.
+- Updated the icon and Mod Menu links while keeping the original description. The JAR and source archive both include the All Rights Reserved license.
+- Added round-trip tests for Minecraft’s sign update packet. Loader tests run in isolation so stale JARs cannot affect the results.
+- The build takes the file name and manifest version from the mod metadata and rejects warnings about deprecated APIs or APIs marked for removal. No additional mods are required.
+
+---
+
+## Changelogs by loader
+
+Choose your loader, then select a Minecraft version to read its release notes.
+
+| Loader | Minecraft version |
+| --- | --- |
+| Fabric | [26.3](https://github.com/1radu56/Sign-Guard/blob/main/versions/fabric/26.3/CHANGELOG.md) · [26.2](https://github.com/1radu56/Sign-Guard/blob/main/versions/fabric/26.2/CHANGELOG.md) · [1.21.11](#fabric-12111) · [1.21.1](https://github.com/1radu56/Sign-Guard/blob/main/versions/fabric/1.21.1/CHANGELOG.md) |
+| Forge | [26.3](https://github.com/1radu56/Sign-Guard/blob/main/versions/forge/26.3/CHANGELOG.md) · [26.2](https://github.com/1radu56/Sign-Guard/blob/main/versions/forge/26.2/CHANGELOG.md) · [1.21.11](https://github.com/1radu56/Sign-Guard/blob/main/versions/forge/1.21.11/CHANGELOG.md) · [1.21.1](https://github.com/1radu56/Sign-Guard/blob/main/versions/forge/1.21.1/CHANGELOG.md) |
+| NeoForge | [26.3](https://github.com/1radu56/Sign-Guard/blob/main/versions/neoforge/26.3/CHANGELOG.md) · [26.2](https://github.com/1radu56/Sign-Guard/blob/main/versions/neoforge/26.2/CHANGELOG.md) · [1.21.11](https://github.com/1radu56/Sign-Guard/blob/main/versions/neoforge/1.21.11/CHANGELOG.md) · [1.21.1](https://github.com/1radu56/Sign-Guard/blob/main/versions/neoforge/1.21.1/CHANGELOG.md) |
